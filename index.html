@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My Atty! 💖</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght=700&family=Nunito:wght=400;600;700;800&family=Parisienne&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --blush-pink: #F8C8DC;
+            --baby-pink: #FFD6E8;
+            --rose-pink: #FFB6C1;
+            --text-dark: #A32A53;
+            --cream-white: #FFFDF9;
+            --accent-pink: #FF4B8B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #FFE6F2 0%, #FFD1E8 35%, #F9E7FF 70%, #FFF7FB 100%);
+            position: relative;
+        }
+
+        #bgCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 800px;
+            height: 85vh;
+            max-height: 650px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 8px;
+            padding-left: 20px;
+            z-index: 2;
+        }
+
+        .tab {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 8px 20px;
+            border-radius: 16px 16px 0 0;
+            border: 3px solid var(--rose-pink);
+            border-bottom: none;
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: var(--cream-white);
+            padding-top: 12px;
+            margin-top: -4px;
+            color: var(--accent-pink);
+        }
+
+        .window-frame {
+            flex: 1;
+            background: var(--cream-white);
+            border: 6px solid var(--rose-pink);
+            border-radius: 24px;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(248, 200, 220, 0.6);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-top: -3px;
+        }
+
+        .window-frame::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 12px;
+            background: repeating-linear-gradient(-45deg, var(--rose-pink), var(--rose-pink) 10px, #fff 10px, #fff 20px);
+            border-bottom: 3px solid var(--rose-pink);
+            z-index: 11;
+        }
+
+        .bow-left, .bow-right {
+            position: absolute;
+            top: 8px;
+            font-size: 1.8rem;
+            z-index: 15;
+            color: var(--accent-pink);
+            animation: float 3s ease-in-out infinite alternate;
+        }
+        .bow-left { left: 10px; }
+        .bow-right { right: 10px; }
+
+        .page {
+            position: absolute;
+            top: 20px; left: 0; right: 0; bottom: 0;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            transform: translateY(20px);
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        #page6 {
+            justify-content: flex-start;
+            overflow-y: auto;
+            padding-bottom: 40px;
+        }
+
+        #page6::-webkit-scrollbar {
+            width: 8px;
+        }
+        #page6::-webkit-scrollbar-track {
+            background: var(--cream-white);
+            border-radius: 10px;
+        }
+        #page6::-webkit-scrollbar-thumb {
+            background: var(--rose-pink);
+            border-radius: 10px;
+        }
+        #page6::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-pink);
+        }
+
+        h1, h2 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--accent-pink);
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0px rgba(255, 214, 232, 0.5);
+        }
+        h1 { font-size: 3rem; }
+        h2 { font-size: 2.5rem; }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            max-width: 85%;
+        }
+
+        .btn-next {
+            background: var(--cream-white);
+            color: var(--accent-pink);
+            border: 3px solid var(--rose-pink);
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0px var(--rose-pink);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            flex-shrink: 0;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 9px 0px var(--rose-pink);
+            background: var(--baby-pink);
+        }
+
+        .btn-next:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0px var(--rose-pink);
+        }
+
+        .scrapbook-layout {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 15px 0;
+            width: 100%;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 12px 12px 25px 12px;
+            box-shadow: 0 8px 20px rgba(163, 42, 83, 0.15);
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 4px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .polaroid::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 35%;
+            width: 30%;
+            height: 20px;
+            background: rgba(248, 200, 220, 0.6);
+            transform: rotate(-3deg);
+        }
+
+        .polaroid img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 2px;
+            display: block;
+            background: var(--baby-pink);
+        }
+/* CLASSY HOVER-TO-SCROLL LOVE LETTER STYLE */
+.letter-paper {
+    width: 100%;
+    max-width: 550px;
+    height: 280px;
+    padding: 30px 40px;
+    text-align: left;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.6rem;
+    line-height: 1.8;
+    color: #8A1E43;
+    background: radial-gradient(var(--cream-white) 80%, #FFF4F9);
+    border: 3px solid var(--rose-pink);
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(163, 42, 83, 0.08);
+    overflow-y: hidden; /* Neat sa sugod */
+    transition: all 0.3s ease;
+}
+
+/* Magpakita lang ang scroll ug effects inig hover nimo, bai */
+.letter-paper:hover, .letter-paper:active, .letter-paper:focus {
+    overflow-y: auto;
+    border-color: var(--accent-pink);
+    box-shadow: 0 15px 30px rgba(163, 42, 83, 0.15);
+}
+/* AESTHETIC HOVER-TO-SCROLL FOR FINAL PAGE */
+.final-letter-paper {
+    width: 100%;
+    max-width: 550px;
+    height: 240px;
+    padding: 25px 35px;
+    text-align: left;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--text-dark);
+    background: radial-gradient(var(--cream-white) 80%, #FFF4F9);
+    border: 3px solid var(--rose-pink);
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(163, 42, 83, 0.08);
+    overflow-y: hidden; /* Neat ug limpyo sa sugod */
+    transition: all 0.3s ease;
+    margin-bottom: 10px;
+}
+
+/* Mag-activate ang scrollbar ug mo-glow inig hover */
+.final-letter-paper:hover, .final-letter-paper:active, .final-letter-paper:focus {
+    overflow-y: auto;
+    border-color: var(--accent-pink);
+    box-shadow: 0 15px 30px rgba(163, 42, 83, 0.15);
+}
+
+.final-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.8rem;
+    color: var(--accent-pink);
+    font-weight: bold;
+    display: block;
+}
+
+.final-closing {
+    font-weight: 700;
+    color: var(--accent-pink);
+    display: block;
+}
+
+/* Nipis ug hapsay nga scrollbar para sa final box */
+.final-letter-paper::-webkit-scrollbar {
+    width: 6px;
+}
+.final-letter-paper::-webkit-scrollbar-track {
+    background: transparent;
+}
+.final-letter-paper::-webkit-scrollbar-thumb {
+    background: var(--blush-pink);
+    border-radius: 10px;
+}
+.final-letter-paper::-webkit-scrollbar-thumb:hover {
+    background: var(--rose-pink);
+}
+
+/* Classy ug Nipis nga Scrollbar para sa Letter */
+.letter-paper::-webkit-scrollbar {
+    width: 6px;
+}
+.letter-paper::-webkit-scrollbar-track {
+    background: transparent;
+}
+.letter-paper::-webkit-scrollbar-thumb {
+    background: var(--blush-pink);
+    border-radius: 10px;
+}
+.letter-paper::-webkit-scrollbar-thumb:hover {
+    background: var(--rose-pink);
+}
+        .polaroid:hover {
+            transform: scale(1.1) rotate(0deg) !important;
+            z-index: 15;
+            box-shadow: 0 15px 30px rgba(163, 42, 83, 0.25);
+        }
+
+        .preview-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(163, 42, 83, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .preview-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .preview-content {
+            background: white;
+            padding: 20px 20px 35px 20px;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 90%;
+            width: 450px;
+            transform: scale(0.7);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .preview-modal.active .preview-content {
+            transform: scale(1);
+        }
+
+        .preview-content img {
+            width: 100%;
+            max-height: 350px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .preview-caption {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.05rem;
+            color: var(--text-dark);
+            margin-top: 20px;
+            line-height: 1.5;
+            text-align: left;
+            white-space: pre-line;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .preview-close {
+            position: absolute;
+            top: -15px; right: -15px;
+            background: var(--accent-pink);
+            color: white;
+            border: 3px solid white;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 210;
+        }
+
+        .gift-box-anim {
+            font-size: 4rem;
+            animation: bounce 0.6s infinite alternate;
+            margin-bottom: 20px;
+        }
+
+        .lock-container {
+            background: rgba(255, 214, 232, 0.3);
+            border: 3px dashed var(--rose-pink);
+            border-radius: 20px;
+            padding: 30px;
+            display: inline-block;
+        }
+        .heart-lock {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            animation: pulse 1.5s infinite;
+        }
+        .pass-input {
+            padding: 12px;
+            border: 3px solid var(--blush-pink);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            width: 200px;
+            color: var(--text-dark);
+            font-weight: bold;
+        }
+        .shake {
+            animation: shake 0.4s linear;
+        }
+
+        .letter-paper {
+            background: radial-gradient(var(--cream-white) 80%, #FFF5FA);
+            border-left: 4px double var(--rose-pink);
+            padding: 20px 40px;
+            text-align: left;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.6rem;
+            line-height: 1.8;
+            max-width: 90%;
+        }
+
+        .cake-container {
+            position: relative;
+            margin: 20px 0;
+        }
+        .cake-graphic { font-size: 5.5rem; }
+        .candles-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: -15px;
+        }
+        .candle {
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .candle.blown {
+            transform: translateY(5px);
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(-3deg); }
+            100% { transform: translateY(-6px) rotate(3deg); }
+        }
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- INTERACTIVE CAPTION OVERLAY BOX -->
+    <div class="preview-modal" id="previewModal" onclick="closeImagePreview()">
+        <div class="preview-content" onclick="event.stopPropagation()">
+            <button class="preview-close" onclick="closeImagePreview()">✕</button>
+            <img id="modalImg" src="" alt="Preview">
+            <div class="preview-caption" id="modalCaption"></div>
+        </div>
+    </div>
+
+    <div class="wrapper">
+        <div class="tabs-container" id="tabsBar" style="display:none;">
+            <div class="tab active" onclick="jumpToPage(3)">🌸 Home</div>
+            <div class="tab" onclick="jumpToPage(4)">💌 Wishes</div>
+            <div class="tab" onclick="jumpToPage(5)">📖 Scrapbook</div>
+            <div class="tab" onclick="jumpToPage(6)">🖼️ Gallery</div>
+        </div>
+
+        <div class="window-frame">
+            <div class="bow-left">🎀</div>
+            <div class="bow-right">🎀</div>
+
+            <!-- PAGE 1: Loading Screen -->
+            <div class="page active" id="page1">
+                <div class="gift-box-anim">🎁</div>
+                <h2 id="loadingText">Preparing your surprise...</h2>
+            </div>
+
+            <!-- PAGE 2: Password Page -->
+            <div class="page" id="page2">
+                <div class="lock-container" id="lockBox">
+                    <div class="heart-lock">🔒</div>
+                    <h2>Unlock Your Surprise</h2>
+                    <p>Enter our anniversary date to unlock your birthday surprise ;) </p>
+                    <input type="text" class="pass-input" id="passwordInput" placeholder="MM-DD-YYYY">
+                    <br>
+                    <button class="btn-next" onclick="checkPassword()">Unlock ❤️</button>
+                </div>
+            </div>
+
+            <!-- PAGE 3: Landing Page -->
+            <div class="page" id="page3">
+                <h1>Happy Birthday, My Love ❤️</h1>
+                <div class="scrapbook-layout">
+                    <!-- IMAGE FILE 1: landing_couple.jpg -->
+                    <div class="polaroid" style="transform: rotate(-3deg)" onclick="openImagePreview('landing_couple.jpg', 'You are my absolute favorite person in the entire universe! 🌎')">
+                        <img src="landing_couple.jpg" alt="My favorite">
+                        <span>My favorite </span>
+                    </div>
+                </div>
+                <p>Today is all about you. Every page is a quiet reminder that you are deeply loved and always worth celebrating.</p>
+                <button class="btn-next" onclick="nextPage(4)">Start Our Story ❤️</button>
+            </div>
+
+            <!-- PAGE 4: Birthday Wishes -->
+            <div class="page" id="page4">
+                <h2>For My Favorite Person </h2>
+                <p id="wishesTypewriter" style="min-height:120px; font-size:1.2rem; font-weight:600;"></p>
+                <button class="btn-next" onclick="nextPage(5)">Continue ❤️</button>
+            </div>
+
+            <!-- PAGE 5: Birthday Celebrations (Scrapbook) -->
+            <div class="page" id="page5">
+                <h2>Celebrating You, Year After Year...</h2>
+                <div class="scrapbook-layout">
+                    <!-- IMAGE FILE 2: birthday_19.jpg -->
+                    <div class="polaroid" style="transform: rotate(-4deg)" onclick="openImagePreview('birthday_19.jpg', 'I honestly didn\'t expect na kita lang duha mag celebrate sa imong birthday because kinsa man raman ko? The moment I saw you, I couldn\'t stop thinking about how beautiful you looked, especially with those flowers nga akong gi-give. I don\'t know why, but that image has stayed with me ever since.\n\nIt was such a simple day. We spent your birthday together, I kissed your cheeks while driving, my heart felt so calm, and nag adto pa ta ila kuya Justine. Looking back, those little moments became some of my favorite memories, simply because I got to spend them with you.\n\nI\'m still so happy that, at that time, you chose me. It was a special day for a truly special person like you.')">
+                        <img src="birthday_19.jpg" alt="19th Birthday">
+                        <span>19th Birthday </span>
+                    </div>
+                    <!-- IMAGE FILE 3: birthday_20.jpg -->
+                    <div class="polaroid" style="transform: rotate(5deg)" onclick="openImagePreview('birthday_20.jpg', 'Your 20th birthday was so special to me because it was the first time I really prepared and planned everything. Niadto pa ka here sa Davao so we could celebrate together, and that thought made me the happiest. Pero miskan pa ug sa Compo ka mag celebrate, okay lang.\n\nOne thing I really wanted was to give you flowers na dili mawala, dili malaya, and pwede i-keep forever just like the memory of that day. I also wanted to surprise you, and hearing you say nga it was your first time, I\'m so emotional jud that time. I was honestly holding back my tears kay happy kayko. Seeing you smile and laugh while playing with our friends was more than enough for me.\n\nI hope you truly enjoyed your birthday that day. And as long as I\'m here, I\'ll always be someone who reminds you just how special your birthday—and you—really are.\n\nI love you, love. I\'m crying hahahaha')">
+                        <img src="birthday_20.jpg" alt="20th Birthday">
+                        <span>20th Birthday </span>
+                    </div>
+                </div>
+                <button class="btn-next" onclick="nextPage(6)">Next Memory ❤️</button>
+            </div>
+<!-- PAGE 6: Our Memories Gallery (EXACTLY 18 POLAROIDS) -->
+            <div class="page" id="page6">
+                <h2>Our Memory Lane 🖼️</h2>
+                <p style="font-size:0.95rem; margin-bottom: 10px;">Click on each Polaroid to zoom in and see my secret caption for us...</p>
+                <div class="scrapbook-layout">
+                    
+                    <!-- IMAGE FILE 4 -->
+                    <div class="polaroid" style="transform: rotate(-5deg)" onclick="openImagePreview('memory_pic1.jpg', 'Our first meetup, and I was already amazed by you. Hawd kaayo ka, idol jud tika after this session. Thank you muchie much for your time and for sharing your knowledge. 🌸')">
+                        <img src="memory_pic1.jpg" alt="First Meet">
+                        <span>First Meet 🌸</span>
+                    </div>
+                    
+                    <!-- IMAGE FILE 5 -->
+                    <div class="polaroid" style="transform: rotate(2deg)" onclick="openImagePreview('memory_pic2.jpg', 'Considered man guro to coffee date kay ikaw man ang naghagad hahaha. Happy kaayo ko ato kay surprisingly, wala kaayo nako na-feel ang pait sa matcha. Pero ambot lang, ganahan ko sa matcha o sa kauban?. Thank you for making my GYS memorable. I\'ll always treasure that day. ❤️')">
+                        <img src="memory_pic2.jpg" alt="Coffee Date">
+                        <span>Coffee Date ☕</span>
+                    </div>
+                    
+                    <!-- IMAGE FILE 6 -->
+                    <div class="polaroid" style="transform: rotate(-2deg)" onclick="openImagePreview('memory_pic3.jpg', 'I was so happy ani and kilig patago. Bisan stress gamay sa Parliament, we still got to experience this kind of trip, and during my birth month pa jud. It made everything even more special. I\'m really glad that ikaw akong kauban ani. Thank you for making these moments worth remembering. ✨')">
+                        <img src="memory_pic3.jpg" alt="Travel ft. Volunteer">
+                        <span>Travel ft. Volunteer 🎒</span>
+                    </div>
+                    
+                    <!-- IMAGE FILE 7 -->
+                    <div class="polaroid" style="transform: rotate(3deg)" onclick="openImagePreview('memory_pic4.jpg', 'I was literally crying that day because busy na kaayo ikaw. I completely understand that you have responsibilities, and I\'m always proud of you for that. I guess I just missed you so much lang. I love you. 💓')">
+                        <img src="memory_pic4.jpg" alt="Warm Hug">
+                        <span>Warm Hug 🫂</span>
+                    </div>
+                    
+                    <!-- IMAGE FILE 8 -->
+                    <div class="polaroid" style="transform: rotate(-2deg)" onclick="openImagePreview('memory_pic5.jpg', 'Who knew all it took to conquer my fear of heights was having you by my side? 😁')">
+                        <img src="memory_pic5.jpg" alt="Favorite Risk Taker">
+                        <span>Favorite Risk Taker 😁</span>
+                    </div>
+                    
+                    <!-- IMAGE FILE 9 -->
+                    <div class="polaroid" style="transform: rotate(4deg)" onclick="openImagePreview('memory_pic6.jpg', 'You always ask me for ice cream and kinsa man ko para mudili kung makita nako nga happy akong love-love? hahaha. I miss you, cutie. 🍦🤍')">
+                        <img src="memory_pic6.jpg" alt="Mcdo Buddy">
+                        <span>Mcdo Buddy 🍦</span>
+                    </div>
+                    
+                    <!-- IMAGE FILE 10 (FIXED: Escaped single quotes in "they're" and "Now, they're") -->
+                    <div class="polaroid" style="transform: rotate(-3deg)" onclick="openImagePreview('memory_pic7.jpg', 'Who knew the girl who used to be too shy to take pictures would end up loving photobooth strips as long as they\'re with you? Now, they\'re my favorite little memories to keep. 🤍')">
+                        <img src="memory_pic7.jpg" alt="Our Holiday">
+                        <span>My Favorite Souvenir of Us 📷 </span>
+                    </div>
+                    
+                    <!-- IMAGE FILE 11 -->
+                    <div class="polaroid" style="transform: rotate(1deg)" onclick="openImagePreview('memory_pic8.jpg', 'I like us like this, just sharing silly moments and little lambing after a tiring day of being students. I love you muchie much, love. I hope you love me too. 💞')">
+                        <img src="memory_pic8.jpg" alt="Silly Moments">
+                        <span>Silly Moments 🤪</span>
+                    </div>
+                    
+                    <!-- IMAGE FILE 12 -->
+                    <div class="polaroid" style="transform: rotate(-2deg)" onclick="openImagePreview('memory_pic9.jpg', 'Miskan pag aso na kaayo sa samgyupan or dili kaayo perfect ang place, you still manage to look so slay and so pretty. Aaaah kapretty! 🤝')">
+                        <img src="memory_pic9.jpg" alt="Holding Hands">
+                        <span>Anywhere Looks Better With You 🤝</span>
+                    </div>
+
+                    <!-- IMAGE FILE 13 -->
+                    <div class="polaroid" style="transform: rotate(3deg)" onclick="openImagePreview('memory_pic10.jpg', 'You know how much I love collecting kiddie meals, and you never judge me for it. In fact, ikaw pa mag ingon sa ako na mapalit kay deserve nako hehe. Thank you for always supporting my little joys and for spoiling me in the sweetest ways.✨')">
+                        <img src="memory_pic10.jpg" alt="Memory 10">
+                        <span>Spoiled Lover ✨</span>
+                    </div>
+
+                    <!-- IMAGE FILE 14 (FIXED: Escaped single quote in "I'm") -->
+                    <div class="polaroid" style="transform: rotate(-4deg)" onclick="openImagePreview('memory_pic11.jpg', 'Seriously, how are you this pretty? Every time I look at you, I\'m convinced you only get more beautiful. 🌟')">
+                        <img src="memory_pic11.jpg" alt="Memory 11">
+                        <span>Pretty Gf 😊</span>
+                    </div>
+
+                    <!-- IMAGE FILE 15 (FIXED: Escaped single quote in "I'm") -->
+                    <div class="polaroid" style="transform: rotate(2deg)" onclick="openImagePreview('memory_pic12.jpg', 'Thank you for always saying yes to every volunteer event with me, and I\'m sorry for dragging you into all of them. Mas memorable man gud pag naa ka hahaha so I really thought. 🍃')">
+                        <img src="memory_pic12.jpg" alt="Memory 12">
+                        <span>Volunteer Buddy 🗺️</span>
+                    </div>
+
+                    <!-- IMAGE FILE 16 (FIXED: Escaped single quote in "didn't") -->
+                    <div class="polaroid" style="transform: rotate(-1deg)" onclick="openImagePreview('memory_pic13.jpg', 'Maybe I didn\'t fall in love with lawn tennis, I just fell in love with the idea of playing it with you. 🤍')">
+                        <img src="memory_pic13.jpg" alt="Memory 13">
+                        <span>Tennis Players 😅</span>
+                    </div>
+
+                    <!-- IMAGE FILE 17 -->
+                    <div class="polaroid" style="transform: rotate(5deg)" onclick="openImagePreview('memory_pic14.jpg', 'The sweetest and cutest smile from the prettiest girl. 🌺')">
+                        <img src="memory_pic14.jpg" alt="Memory 14">
+                        <span>Pogi 😍</span>
+                    </div>
+
+                    <!-- IMAGE FILE 18 (FIXED: Escaped single quote in "I'm") -->
+                    <div class="polaroid" style="transform: rotate(-3deg)" onclick="openImagePreview('memory_pic15.jpg', 'Every time I look at these rings, I\'m reminded that you\'re the person I want to grow with, build a life with, and come home to. My future has always looked better with you in it. 🤍 ')">
+                        <img src="memory_pic15.jpg" alt="Memory 15">
+                        <span>My Home Is You 💍</span>
+                    </div>
+
+                    <!-- IMAGE FILE 19 (FIXED: Escaped single quote in "I'll") -->
+                    <div class="polaroid" style="transform: rotate(2deg)" onclick="openImagePreview('memory_pic16.jpg', 'I\'ll never get tired of watching you do what you love. Effortless ra kaayo ang ka galing, and I hope you know how proud I am of you. 🎙️')">
+                        <img src="memory_pic16.jpg" alt="Memory 16">
+                        <span>My Favorite Host 🫣</span>
+                    </div>
+
+                    <!-- IMAGE FILE 20 (FIXED: Escaped single quotes in "You're", "I've", "that's", "I'll") -->
+                    <div class="polaroid" style="transform: rotate(-5deg)" onclick="openImagePreview('memory_pic17.jpg', 'You\'re the bravest person I\'ve ever known. No matter what life throws at you, you always find the strength to keep going, and that\'s one of the many reasons I admire you so much. You\'re not only the prettiest girl in my eyes, but also the strongest. I hope you never forget how incredible you are, because I\'ll always see you that way. 💓')">
+                        <img src="memory_pic17.jpg" alt="Memory 17">
+                        <span>My Own Little Moana 😂</span>
+                    </div>
+
+                    <!-- IMAGE FILE 21 (FIXED: Escaped single quotes in "I'd") -->
+                    <div class="polaroid" style="transform: rotate(4deg)" onclick="openImagePreview('memory_pic18.jpg', 'Thank you for taking me to places I never thought I\'d get to visit this soon. Every trip feels extra special because I get to experience it with you. Thank you for the treat, for making beautiful memories with me, and for always making me feel so loved. No matter how beautiful the place is, my favorite part will always be having you by my side. 🤍')">
+                        <img src="memory_pic18.jpg" alt="Memory 18">
+                        <span>Home Is Wherever You Are. </span>
+                    </div>
+
+                </div>
+                <button class="btn-next" onclick="nextPage(7)">Read My Letter ❤️</button>
+            </div>
+
+           <!-- PAGE 7: Love Letter -->
+<div class="page" id="page7">
+    <h2>My Love Letter 💌</h2>
+    <div class="letter-paper">
+        Before anything else, thank you. Thank you for coming into my life and changing it in ways I never thought possible. 
+        <br><br>
+        I hope you always remember how deeply I admire you—not just because you're beautiful, but because you're the bravest, kindest, and most selfless person I know—and thank you for making me feel safe, loved, and understood. Please take care of yourself, and whenever life feels heavy, remember that you don't have to face it alone because you have me. 
+        <br><br>
+        I hope we never stop choosing each other, making beautiful memories, and loving through every season, because you are my peace, my comfort, and the greatest blessing I never knew I needed. 
+        <br><br>
+        I love you in a quiet, steady, and sincere way—and I hope I get to love you that way for a very, very long time.
+        <br><br>
+        — Your Engr. ;)
+    </div>
+    <button class="btn-next" onclick="nextPage(8)">One More Surprise ❤️</button>
+</div>
+</div>
+
+            <!-- PAGE 8: Birthday Cake Interaction -->
+            <div class="page" id="page8">
+                <h2>Make a Wish! 🎂</h2>
+                <p id="cakePrompt">Tap each candle flame to blow it out...</p>
+                <div class="cake-container">
+                    <div class="candles-row">
+                        <span class="candle" id="candle1" onclick="blowCandle('candle1')">🕯️</span>
+                        <span class="candle" id="candle2" onclick="blowCandle('candle2')">🕯️</span>
+                        <span class="candle" id="candle3" onclick="blowCandle('candle3')">🕯️</span>
+                    </div>
+                    <div class="cake-graphic">🎂</div>
+                </div>
+                <button class="btn-next" id="cakeContinueBtn" onclick="nextPage(9)" style="display:none;">Final Surprise ❤️</button>
+            </div>
+
+            <!-- PAGE 9: Final Surprise -->
+<div class="page" id="page9">
+    <h2>Happy Birthday, My Dianne Louise! </h2>
+    
+    <div class="final-letter-paper">
+        <span class="final-title"></span>
+        Thank you for your existence. You deserve all the good things this life has to offer. I hope this is just one of the many birthdays we'll continue to celebrate together, and whenever you revisit this little website, I hope it reminds you of how deeply and sincerely you are loved.
+        <br><br>
+        <span class="final-closing">I love you, Gov. D! </span>
+    </div>
+
+    <h3 style="font-family:'Parisienne', cursive; font-size:2rem; color:var(--accent-pink); margin:6px 0;">I love you today, tomorrow, and every day after.</h3>
+    <button class="btn-next" onclick="jumpToPage(3)">Replay Our Story 🔄</button>
+</div>
+
+    <script>
+        let currentActivePage = 1;
+        const loadingMessages = [
+            "Preparing your surprise...",
+            "Collecting our memories...",
+            "Be patient lang po...",
+            "Almost ready... ✨"
+        ];
+
+        let msgIndex = 0;
+        const msgInterval = setInterval(function() {
+            msgIndex++;
+            if (msgIndex < loadingMessages.length) {
+                document.getElementById('loadingText').innerText = loadingMessages[msgIndex];
+            }
+        }, 1000);
+
+        setTimeout(function() {
+            clearInterval(msgInterval);
+            nextPage(2);
+        }, 4500);
+
+        function nextPage(pageNum) {
+            document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+            document.getElementById('page' + pageNum).classList.add('active');
+            currentActivePage = pageNum;
+
+            if(pageNum >= 3) {
+                document.getElementById('tabsBar').style.display = 'flex';
+                updateTabs(pageNum);
+            } else {
+                document.getElementById('tabsBar').style.display = 'none';
+            }
+
+            if(pageNum === 4) {
+                startWishesTypewriter();
+            }
+        }
+
+        function jumpToPage(pageNum) {
+            nextPage(pageNum);
+        }
+
+        function updateTabs(pageNum) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(function(t) { t.classList.remove('active'); });
+            if(pageNum === 3) tabs[0].classList.add('active');
+            if(pageNum === 4) tabs[1].classList.add('active');
+            if(pageNum === 5) tabs[2].classList.add('active');
+            if(pageNum === 6) tabs[3].classList.add('active');
+        }
+
+        function checkPassword() {
+            const userInput = document.getElementById('passwordInput').value.trim();
+            const lockBox = document.getElementById('lockBox');
+            
+            if (userInput === "10-01-2024") {
+                nextPage(3);
+            } else {
+                lockBox.classList.add('shake');
+                alert("Incorrect love, manluod na ba dapat ko? :( )");
+                setTimeout(function() { lockBox.classList.remove('shake'); }, 400);
+            }
+        }
+
+        function startWishesTypewriter() {
+            const text = "Happy Birthday, my Atty! \n\n Thank you for existing. Thank you for choosing me, loving me, and making my heart feel at home. Every day with you is a gift I will always be grateful for. \n\n I love you more than words could ever hold, and celebrating you will always be one of my favorite things to do. \n\n Thank you for being my heart's happiest place. ";
+            const target = document.getElementById('wishesTypewriter'); 
+            target.innerHTML = "";
+            let i = 0;
+           
+            if(window.typewriterInterval) clearInterval(window.typewriterInterval);
+
+            window.typewriterInterval = setInterval(function() {
+                if(i < text.length) {
+                    if(text.charAt(i) === "\n") {
+                        target.innerHTML += "<br>";
+                    } else {
+                        target.innerHTML += text.charAt(i);
+                    }
+                    i++;
+                } else {
+                    clearInterval(window.typewriterInterval);
+                }
+            }, 45);
+        }
+
+        function openImagePreview(imgSrc, captionText) {
+            document.getElementById('modalImg').src = imgSrc;
+            document.getElementById('modalCaption').innerText = captionText;
+            document.getElementById('previewModal').classList.add('active');
+        }
+
+        function closeImagePreview() {
+            document.getElementById('previewModal').classList.remove('active');
+        }
+
+        let blownCount = 0;
+        function blowCandle(id) {
+            const candle = document.getElementById(id);
+            if(!candle.classList.contains('blown')) {
+                candle.classList.add('blown');
+                candle.innerText = "💨";
+                blownCount++;
+                setTimeout(function() { candle.innerText = "✨"; }, 400);
+            }
+
+            if(blownCount === 3) {
+                document.getElementById('cakePrompt').innerHTML = "🎉 Happy Birthday! Make a wish come true! ✨";
+                document.getElementById('cakeContinueBtn').style.display = 'inline-flex';
+                triggerConfettiExplosion();
+            }
+        }
+
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let heartsArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function HeartParticle() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * -canvas.height;
+            this.size = Math.random() * 12 + 8;
+            this.speed = Math.random() * 1.5 + 0.8;
+            this.opacity = Math.random() * 0.5 + 0.3;
+            this.rotation = Math.random() * 360;
+            this.rotationSpeed = Math.random() * 2 - 1;
+        }
+
+        HeartParticle.prototype.draw = function() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate((this.rotation * Math.PI) / 180);
+            ctx.globalAlpha = this.opacity;
+            ctx.fillStyle = "#FFB6C1";
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-this.size/2, -this.size/2, -this.size, 0, 0, this.size);
+            ctx.bezierCurveTo(this.size, 0, this.size/2, -this.size/2, 0, 0);
+            ctx.fill();
+            ctx.restore();
+        };
+
+        HeartParticle.prototype.update = function() {
+            this.y += this.speed;
+            this.rotation += this.rotationSpeed;
+            if (this.y > canvas.height + 20) {
+                this.y = -20;
+                this.x = Math.random() * canvas.width;
+            }
+        };
+
+        function initParticles() {
+            heartsArray = [];
+            for (let i = 0; i < 40; i++) {
+                heartsArray.push(new HeartParticle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            heartsArray.forEach(function(heart) {
+                heart.update();
+                heart.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        function triggerConfettiExplosion() {
+            for(let i=0; i<30; i++) {
+                let p = new HeartParticle();
+                p.y = canvas.height / 2 + (Math.random()*100 - 50);
+                p.x = canvas.width / 2 + (Math.random()*100 - 50);
+                p.speed = Math.random() * 6 - 3;
+                heartsArray.push(p);
+            }
+        }
+        
+
+        initParticles();
+        animateParticles();
+    </script>
+</body>
+</html>
